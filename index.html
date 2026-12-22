@@ -29,45 +29,33 @@
   }
 
   #snowCanvas{
-    position:fixed;
-    inset:0;
-    width:100%;
-    height:100%;
-    pointer-events:none;
-    z-index:0;
-    opacity:.85;
+    position:fixed;inset:0;width:100%;height:100%;
+    pointer-events:none;z-index:0;opacity:.85;
   }
 
   header, .top-btns, .search-wrap, .tiers, .bottom-nav{
-    position:relative;
-    z-index:2;
+    position:relative;z-index:2;
   }
 
   header{
-    text-align:center;
-    padding:26px 16px 10px;
+    text-align:center;padding:26px 16px 10px;
   }
   header h1{
-    font-size:26px;
-    font-weight:900;
-    letter-spacing:2px;
+    font-size:26px;font-weight:900;letter-spacing:2px;
     color:var(--orange);
     text-shadow:0 0 18px rgba(255,122,0,.65);
   }
 
   .ip-pill{
     display:inline-flex;align-items:center;gap:8px;
-    margin-top:10px;
-    background:#1a0f00;
-    border:1px solid #7a3d00;
-    padding:8px 16px;border-radius:999px;
-    font-size:13px;font-weight:700;
+    margin-top:10px;background:#1a0f00;
+    border:1px solid #7a3d00;padding:8px 16px;
+    border-radius:999px;font-size:13px;font-weight:700;
     color:#ffd7a8;
   }
   .ip-pill .dot{
     width:8px;height:8px;border-radius:50%;
-    background:var(--orange);
-    box-shadow:0 0 8px var(--orange);
+    background:var(--orange);box-shadow:0 0 8px var(--orange);
   }
 
   .top-btns{
@@ -78,20 +66,16 @@
     display:flex;align-items:center;gap:8px;
     background:linear-gradient(135deg,#ff7a00,#b45309);
     border:1px solid var(--orange-light);
-    color:#0a0a0a;
-    padding:10px 18px;border-radius:12px;
-    font-size:13px;font-weight:800;
-    text-decoration:none;
+    color:#0a0a0a;padding:10px 18px;border-radius:12px;
+    font-size:13px;font-weight:800;text-decoration:none;
     box-shadow:0 0 18px rgba(255,122,0,.5);
   }
 
   .search-wrap{padding:12px 16px 16px;}
   .search-box{
     display:flex;align-items:center;gap:10px;
-    background:#141414;
-    border:1px solid #5c2e00;
-    border-radius:999px;
-    padding:12px 18px;
+    background:#141414;border:1px solid #5c2e00;
+    border-radius:999px;padding:12px 18px;
   }
   .search-box input{
     flex:1;background:none;border:none;outline:none;
@@ -101,14 +85,10 @@
 
   .tiers{padding:0 12px 20px;}
   .tier-card{
-    background:var(--card);
-    border:1px solid #3a1e00;
-    border-radius:18px;
-    padding:14px;
-    margin-bottom:14px;
+    background:var(--card);border:1px solid #3a1e00;
+    border-radius:18px;padding:14px;margin-bottom:14px;
     box-shadow:inset 0 0 20px rgba(255,122,0,.06);
   }
-
   .tier-badge{
     display:inline-block;
     background:linear-gradient(135deg,#ff7a00,#c25e00);
@@ -117,28 +97,20 @@
     letter-spacing:1px;margin-bottom:12px;
     box-shadow:0 0 10px rgba(255,122,0,.45);
   }
-
   .tier-players{
     display:flex;flex-wrap:wrap;gap:10px;
   }
   .player{
-    background:var(--chip);
-    border:1px solid #5c2e00;
-    color:#ffe2c2;
-    padding:10px 14px;border-radius:12px;
+    background:var(--chip);border:1px solid #5c2e00;
+    color:#ffe2c2;padding:10px 14px;border-radius:12px;
     font-size:14px;font-weight:600;
   }
-  .empty{
-    color:#8a5a2b;font-size:13px;font-style:italic;
-  }
+  .empty{color:#8a5a2b;font-size:13px;font-style:italic;}
 
   .bottom-nav{
     position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
-    display:flex;gap:6px;
-    background:rgba(20,20,20,.95);
-    border:1px solid #5c2e00;
-    border-radius:999px;
-    padding:8px;
+    display:flex;gap:6px;background:rgba(20,20,20,.95);
+    border:1px solid #5c2e00;border-radius:999px;padding:8px;
     backdrop-filter:blur(10px);
     box-shadow:0 0 30px rgba(0,0,0,.6),0 0 20px rgba(255,122,0,.15);
     z-index:100;
@@ -153,8 +125,7 @@
   .nav-btn .icon{font-size:17px;}
   .nav-btn.active{
     background:linear-gradient(135deg,#ff7a00,#c25e00);
-    color:#0a0a0a;
-    box-shadow:0 0 20px rgba(255,122,0,.75);
+    color:#0a0a0a;box-shadow:0 0 20px rgba(255,122,0,.75);
   }
 </style>
 </head>
@@ -193,9 +164,13 @@
 const TIERS = ["ht1","lt1","ht2","lt2","ht3","lt3","ht4","lt4","ht5","lt5"];
 
 const DATA = {
-  all:   {},
-  mk:    {},
-  pe:    {},
+  all: {
+    ht1: ["iwwi"]
+  },
+  mk: {
+    ht1: ["iwwi"]
+  },
+  pe: {},
   clans: {}
 };
 
@@ -297,7 +272,7 @@ function drawSnow(){
 
     ctx.beginPath();
     ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
-    ctx.fillStyle = rgba(255,170,70,${f.a});
+    ctx.fillStyle = `rgba(255,170,70,${f.a})`;
     ctx.shadowColor = "rgba(255,122,0,0.9)";
     ctx.shadowBlur = 8;
     ctx.fill();
