@@ -22,7 +22,7 @@ background:var(--bg);
 color:var(--text);
 font-family:'Segoe UI',system-ui,sans-serif;
 min-height:100vh;
-padding-bottom:110px;
+padding-bottom:130px;
 overflow-x:hidden;
 position:relative;
 background-image:
@@ -94,7 +94,6 @@ text-decoration:none;
 box-shadow:0 0 18px rgba(255,122,0,.5);
 transition:.25s;
 overflow:hidden;
-animation:fadeIn .8s .1s ease both;
 }
 .top-btn::before{
 content:"";
@@ -108,7 +107,7 @@ transition:.6s;
 transform:translateY(-2px) scale(1.03);
 box-shadow:0 0 28px rgba(255,122,0,.9);
 }
-.search-wrap{padding:12px 16px 16px;animation:fadeIn .8s .2s ease both;}
+.search-wrap{padding:12px 16px 16px;}
 .search-box{
 display:flex;align-items:center;gap:10px;
 background:#141414;
@@ -199,11 +198,7 @@ padding:8px;
 backdrop-filter:blur(10px);
 box-shadow:0 0 30px rgba(0,0,0,.6),0 0 20px rgba(255,122,0,.15);
 z-index:100;
-animation:navIn .8s .3s ease both;
-}
-@keyframes navIn{
-from{opacity:0;transform:translateX(-50%) translateY(30px);}
-to{opacity:1;transform:translateX(-50%) translateY(0);}
+pointer-events:auto;
 }
 .nav-btn{
 background:none;border:none;color:#c98a4b;
@@ -212,6 +207,8 @@ gap:4px;padding:8px 16px;border-radius:999px;
 font-size:11px;font-weight:800;letter-spacing:1px;
 cursor:pointer;transition:.25s;
 min-width:64px;
+pointer-events:auto;
+-webkit-tap-highlight-color:transparent;
 }
 .nav-btn .icon{font-size:17px;transition:.25s;}
 .nav-btn:hover{color:var(--orange-light);}
@@ -241,26 +238,32 @@ box-shadow:0 0 20px rgba(255,122,0,.75);
 </div>
 </div>
 <div class="tiers" id="tiers"></div>
-<nav class="bottom-nav">
-<button class="nav-btn" data-tab="mk"><span class="icon">⚡️</span>MK</button>
-<button class="nav-btn active" data-tab="all"><span class="icon">🏆</span>ALL</button>
-<button class="nav-btn" data-tab="pe"><span class="icon">📱</span>PE</button>
-<button class="nav-btn" data-tab="clans"><span class="icon">🛡️</span>CLANS</button>
+<nav class="bottom-nav" id="bottomNav">
+<button type="button" class="nav-btn" data-tab="mk"><span class="icon">⚡️</span>MK</button>
+<button type="button" class="nav-btn active" data-tab="all"><span class="icon">🏆</span>ALL</button>
+<button type="button" class="nav-btn" data-tab="pe"><span class="icon">📱</span>PE</button>
+<button type="button" class="nav-btn" data-tab="clans"><span class="icon">🛡️</span>CLANS</button>
 </nav>
 <script>
-const DATA = {
-all:   { ht1:[], lt1:[], ht2:[], lt2:[], ht3:[], lt3:[], ht4:[], lt4:[], ht5:[], lt5:[] },
-mk:    { ht1:[], lt1:[], ht2:[], lt2:[], ht3:[], lt3:[], ht4:[], lt4:[], ht5:[], lt5:[] },
-pe:    { ht1:[], lt1:[], ht2:[], lt2:[], ht3:[], lt3:[], ht4:[], lt4:[], ht5:[], lt5:[] },
-clans: { ht1:[], lt1:[], ht2:[], lt2:[], ht3:[], lt3:[], ht4:[], lt4:[], ht5:[], lt5:[] }
-};
 const TIER_ORDER = ["ht1","lt1","ht2","lt2","ht3","lt3","ht4","lt4","ht5","lt5"];
+function emptyTierSet(){
+return {
+ht1:[], lt1:[], ht2:[], lt2:[], ht3:[],
+lt3:[], ht4:[], lt4:[], ht5:[], lt5:[]
+};
+}
+const DATA = {
+all:   emptyTierSet(),
+mk:    emptyTierSet(),
+pe:    emptyTierSet(),
+clans: emptyTierSet()
+};
 let currentTab = "all";
 let searchQuery = "";
 const tiersEl = document.getElementById("tiers");
 const searchInput = document.getElementById("searchInput");
 function render(){
-const list = DATA[currentTab];
+const list = DATA[currentTab] || emptyTierSet();
 tiersEl.innerHTML = "";
 TIER_ORDER.forEach((tier, idx)=>{
 let players = list[tier] || [];
@@ -269,7 +272,7 @@ players = players.filter(p => p.toLowerCase().includes(searchQuery));
 }
 const card = document.createElement("div");
 card.className = "tier-card";
-card.style.animationDelay = (idx * 0.05) + "s";
+card.style.animationDelay = (idx * 0.04) + "s";
 const badge = document.createElement("div");
 badge.className = "tier-badge";
 badge.textContent = tier.toUpperCase();
@@ -298,13 +301,13 @@ searchInput.addEventListener("input", e=>{
 searchQuery = e.target.value.trim().toLowerCase();
 render();
 });
-document.querySelectorAll(".nav-btn").forEach(btn=>{
-btn.addEventListener("click", ()=>{
+document.getElementById("bottomNav").addEventListener("click", (e)=>{
+const btn = e.target.closest(".nav-btn");
+if(!btn) return;
 document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
 btn.classList.add("active");
 currentTab = btn.dataset.tab;
 render();
-});
 });
 const canvas = document.getElementById("snowCanvas");
 const ctx = canvas.getContext("2d");
