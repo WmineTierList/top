@@ -162,16 +162,13 @@
 
 <script>
 const TIERS = ["ht1","lt1","ht2","lt2","ht3","lt3","ht4","lt4","ht5","lt5"];
+const CLAN_TOPS = ["top1","top2","top3","top4","top5"];
 
 const DATA = {
-  all: {
-    ht1: ["iwwi"]
-  },
-  mk: {
-    ht1: ["iwwi"]
-  },
-  pe: {},
-  clans: {}
+  all:   {},
+  mk:    {},
+  pe:    {},
+  clans: { top1:[], top2:[], top3:[], top4:[], top5:[] }
 };
 
 let currentTab = "all";
@@ -182,10 +179,12 @@ const searchInput = document.getElementById("searchInput");
 
 function render(){
   const list = DATA[currentTab] || {};
+  const sections = currentTab === "clans" ? CLAN_TOPS : TIERS;
+
   tiersEl.innerHTML = "";
 
-  TIERS.forEach(tier=>{
-    let players = list[tier] || [];
+  sections.forEach(section=>{
+    let players = list[section] || [];
     if(searchQuery){
       players = players.filter(p => p.toLowerCase().includes(searchQuery));
     }
@@ -195,7 +194,9 @@ function render(){
 
     const badge = document.createElement("div");
     badge.className = "tier-badge";
-    badge.textContent = tier.toUpperCase();
+    badge.textContent = currentTab === "clans"
+      ? section.replace("top", "ТОП ")
+      : section.toUpperCase();
     card.appendChild(badge);
 
     const playersBox = document.createElement("div");
