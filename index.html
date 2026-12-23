@@ -58,7 +58,6 @@
     pointer-events:none;z-index:0;opacity:.8;
   }
 
-  /* Верхний блок — просто закреплён, без движения */
   .top-fixed{
     position:sticky;
     top:0;
@@ -76,7 +75,7 @@
   }
 
   .top-inner{
-    max-width:1100px;
+    max-width:760px;
     margin:0 auto;
     width:100%;
   }
@@ -235,10 +234,11 @@
   .search-box input::placeholder{color:#8a5a2b;}
 
   .tiers{
-    max-width:1100px;
+    max-width:760px;
     margin:0 auto;
     width:100%;
     padding:14px 12px 50px;
+    display:block;
   }
   .tier-card{
     background:var(--card);border:1px solid #3a1e00;
@@ -431,19 +431,6 @@
   @keyframes tabFade{
     from{opacity:0;transform:translateY(10px);}
     to{opacity:1;transform:translateY(0);}
-  }
-
-  @media (min-width: 900px){
-    .tiers{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:14px;
-      padding-top:18px;
-    }
-    .tier-card{margin-bottom:0;}
-  }
-  @media (max-width: 899px){
-    .tiers{display:block;}
   }
 
   @media (max-width: 480px){
@@ -665,7 +652,6 @@ function render(){
   tiersEl.replaceChildren(frag);
 }
 
-/* Только затемнение шапки при скролле — без сдвигов */
 let scrollTicking = false;
 window.addEventListener("scroll", ()=>{
   if(scrollTicking) return;
