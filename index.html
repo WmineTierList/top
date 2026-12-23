@@ -58,6 +58,22 @@
     pointer-events:none;z-index:0;opacity:.8;
   }
 
+  /* Подсветка под курсором (только ПК) */
+  #cursorGlow{
+    position:fixed;
+    left:0;top:0;
+    width:420px;height:420px;
+    margin-left:-210px;margin-top:-210px;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:1;
+    background:radial-gradient(circle, rgba(255,122,0,.16) 0%, rgba(255,122,0,.06) 35%, transparent 70%);
+    opacity:0;
+    transition:opacity .35s ease;
+    will-change:transform;
+  }
+  #cursorGlow.active{opacity:1;}
+
   .top-fixed{
     position:sticky;
     top:0;
@@ -442,11 +458,17 @@
       box-shadow:0 3px 10px rgba(0,0,0,.5);
     }
   }
+
+  /* Скрываем glow на тач-устройствах */
+  @media (hover: none), (pointer: coarse){
+    #cursorGlow{display:none !important;}
+  }
 </style>
 </head>
 <body>
 
 <canvas id="snowCanvas"></canvas>
+<div id="cursorGlow"></div>
 
 <div class="top-fixed" id="topFixed">
   <div class="top-inner">
@@ -538,6 +560,7 @@ let searchQuery = "";
 const tiersEl = document.getElementById("tiers");
 const searchInput = document.getElementById("searchInput");
 const topFixed = document.getElementById("topFixed");
+const cursorGlow = document.getElementById("cursorGlow");
 
 const ESC = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
 function escapeHtml(str){ return str.replace(/[&<>"']/g, c=>ESC[c]); }
@@ -662,6 +685,42 @@ window.addEventListener("scroll", ()=>{
     scrollTicking = false;
   });
 }, {passive:true});
+
+/* Подсветка под курсором для ПК */
+const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+if(canHover){
+  let gx = window.innerWidth / 2;
+  let gy = window.innerHeight / 2;
+  let cx = gx, cy = gy;
+  let rafId = null;
+
+  function updateGlow(){
+    cx += (gx - cx) * 0.18;
+    cy += (gy - cy) * 0.18;
+    cursorGlow.style.transform = `translate(${cx}px, ${cy}px)`;
+    if(Math.abs(gx - cx) > 0.5 || Math.abs(gy - cy) > 0.5){
+      rafId = requestAnimationFrame(updateGlow);
+    } else {
+      rafId = null;
+    }
+  }
+
+  document.addEventListener("mousemove", e=>{
+    gx = e.clientX;
+    gy = e.clientY;
+    if(!cursorGlow.classList.contains("active")){
+      cx = gx; cy = gy;
+      cursorGlow.style.transform = `translate(${cx}px, ${cy}px)`;
+      cursorGlow.classList.add("active");
+    }
+    if(!rafId) rafId = requestAnimationFrame(updateGlow);
+  });
+
+  document.addEventListener("mouseleave", ()=>{
+    cursorGlow.classList.remove("active");
+  });
+}
 
 let searchTimer = null;
 searchInput.addEventListener("input", e=>{
