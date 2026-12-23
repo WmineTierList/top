@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="WMINE TIERLIST — официальный тир-лист сервера wmine.fun">
 <title>WMINE TIERLIST</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+
 <style>
   :root{
     --bg:#070707;
@@ -16,66 +23,210 @@
   }
   *{box-sizing:border-box;margin:0;padding:0;}
   html,body{height:100%;}
+  html{scroll-behavior:smooth;}
   body{
     background:var(--bg);
     color:var(--text);
     font-family:'Segoe UI',system-ui,sans-serif;
     min-height:100vh;
-    padding-bottom:130px;
+    padding-bottom:260px;
     overflow-x:hidden;
-    background-image:
-      radial-gradient(circle at 50% 0%, rgba(255,122,0,.20), transparent 55%),
-      radial-gradient(circle at 10% 100%, rgba(255,122,0,.10), transparent 45%);
+    position:relative;
+    -webkit-tap-highlight-color:transparent;
+  }
+
+  body::before{
+    content:"";
+    position:fixed;
+    inset:-30%;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,122,0,.25), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(255,122,0,.18), transparent 45%),
+      radial-gradient(circle at 50% 50%, rgba(255,180,0,.10), transparent 50%);
+    animation:bgMove 20s ease-in-out infinite alternate;
+    z-index:-2;
+    pointer-events:none;
+  }
+  @keyframes bgMove{
+    0%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(-4%,3%) scale(1.08);}
+    100%{transform:translate(4%,-3%) scale(1.05);}
   }
 
   #snowCanvas{
     position:fixed;inset:0;width:100%;height:100%;
-    pointer-events:none;z-index:0;opacity:.85;
+    pointer-events:none;z-index:0;opacity:.8;
   }
 
-  header, .top-btns, .search-wrap, .tiers, .bottom-nav{
-    position:relative;z-index:2;
+  /* Верхний блок — просто закреплён, без движения */
+  .top-fixed{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(7,7,7,.6);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,122,0,.16);
+    box-shadow:0 6px 24px rgba(0,0,0,.45);
+    transition:background .3s, box-shadow .3s;
+  }
+  .top-fixed.scrolled{
+    background:rgba(7,7,7,.8);
+    box-shadow:0 8px 30px rgba(0,0,0,.6);
+  }
+
+  .top-inner{
+    max-width:1100px;
+    margin:0 auto;
+    width:100%;
   }
 
   header{
-    text-align:center;padding:26px 16px 10px;
+    text-align:center;padding:26px 16px 8px;
   }
+
   header h1{
-    font-size:26px;font-weight:900;letter-spacing:2px;
-    color:var(--orange);
-    text-shadow:0 0 18px rgba(255,122,0,.65);
+    font-family:'Russo One','Arial Black',sans-serif;
+    font-size:clamp(24px, 5.5vw, 38px);
+    font-weight:400;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    display:inline-block;
+    background:linear-gradient(
+      90deg,
+      #ff7a00 0%,
+      #ffb347 25%,
+      #fff3d6 50%,
+      #ffb347 75%,
+      #ff7a00 100%
+    );
+    background-size:200% auto;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    -webkit-text-fill-color:transparent;
+    animation:shimmer 4s linear infinite;
+    filter:drop-shadow(0 3px 0 #5c2c04) drop-shadow(0 6px 14px rgba(0,0,0,.6)) drop-shadow(0 0 18px rgba(255,122,0,.45));
+  }
+  @keyframes shimmer{
+    0%{background-position:0% center;}
+    100%{background-position:200% center;}
   }
 
   .ip-pill{
     display:inline-flex;align-items:center;gap:8px;
     margin-top:10px;background:#1a0f00;
-    border:1px solid #7a3d00;padding:8px 16px;
+    border:1px solid #7a3d00;padding:7px 14px;
     border-radius:999px;font-size:13px;font-weight:700;
     color:#ffd7a8;
+    cursor:pointer;
+    box-shadow:0 4px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.05);
+    transition:transform .15s, background .25s, border-color .25s, box-shadow .25s;
+    user-select:none;
+  }
+  .ip-pill:hover{
+    background:#261700;
+    border-color:var(--orange);
+    box-shadow:0 6px 20px rgba(255,122,0,.3);
+  }
+  .ip-pill:active{transform:scale(.96);}
+  .ip-pill.copied{
+    background:#0d2e1a;
+    border-color:#2ecc71;
+    color:#b7f7d2;
+    box-shadow:0 6px 20px rgba(46,204,113,.3);
   }
   .ip-pill .dot{
     width:8px;height:8px;border-radius:50%;
     background:var(--orange);box-shadow:0 0 8px var(--orange);
+    animation:dotPulse 1.8s ease-in-out infinite;
+  }
+  .ip-pill.copied .dot{
+    background:#2ecc71;box-shadow:0 0 8px #2ecc71;
+  }
+  @keyframes dotPulse{
+    0%,100%{transform:scale(1);box-shadow:0 0 8px var(--orange);}
+    50%{transform:scale(1.35);box-shadow:0 0 14px var(--orange-light);}
   }
 
   .top-btns{
     display:flex;gap:12px;justify-content:center;
-    padding:16px 16px 8px;flex-wrap:wrap;
+    padding:14px 16px 6px;flex-wrap:wrap;
   }
   .top-btn{
-    display:flex;align-items:center;gap:8px;
-    background:linear-gradient(135deg,#ff7a00,#b45309);
-    border:1px solid var(--orange-light);
-    color:#0a0a0a;padding:10px 18px;border-radius:12px;
-    font-size:13px;font-weight:800;text-decoration:none;
-    box-shadow:0 0 18px rgba(255,122,0,.5);
+    position:relative;overflow:hidden;
+    display:inline-flex;align-items:center;gap:8px;
+    padding:10px 18px;border-radius:14px;
+    font-size:13px;font-weight:800;letter-spacing:.5px;
+    text-decoration:none;cursor:pointer;
+    transition:transform .2s, box-shadow .25s, background .25s;
+    border:2px solid transparent;
+  }
+  .top-btn svg{
+    width:18px;height:18px;flex-shrink:0;
+    stroke:currentColor;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round;fill:none;
   }
 
-  .search-wrap{padding:12px 16px 16px;}
+  .top-btn.tg{
+    background:linear-gradient(180deg,#18100a,#0e0905);
+    border-color:#ff7a00;
+    color:#ffd7a8;
+    box-shadow:0 6px 18px rgba(0,0,0,.55), 0 0 12px rgba(255,122,0,.2), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .top-btn.tg svg{fill:currentColor;stroke:none;}
+  .top-btn.tg:hover{
+    background:linear-gradient(180deg,#22150a,#140c05);
+    box-shadow:0 8px 24px rgba(0,0,0,.6), 0 0 20px rgba(255,122,0,.45);
+    transform:translateY(-2px);
+  }
+
+  .top-btn.shop{
+    background:linear-gradient(135deg,#ff8a1a,#d96400);
+    border-color:#ffc078;
+    color:#140b02;
+    box-shadow:0 6px 18px rgba(0,0,0,.55), 0 0 18px rgba(255,122,0,.55), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .top-btn.shop svg{stroke:#140b02;}
+  .top-btn.shop::before{
+    content:"";
+    position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);
+    transform:translateX(-100%);
+    transition:.6s;
+  }
+  .top-btn.shop:hover::before{transform:translateX(100%);}
+  .top-btn.shop:hover{
+    transform:translateY(-2px) scale(1.03);
+    box-shadow:0 8px 26px rgba(0,0,0,.6), 0 0 26px rgba(255,122,0,.9);
+  }
+
+  .search-wrap{padding:12px 16px 12px;}
   .search-box{
     display:flex;align-items:center;gap:10px;
     background:#141414;border:1px solid #5c2e00;
-    border-radius:999px;padding:12px 18px;
+    border-radius:999px;padding:10px 16px;
+    box-shadow:0 4px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.03);
+    transition:border-color .3s, box-shadow .3s;
+  }
+  .search-box:focus-within{
+    border-color:var(--orange);
+    box-shadow:0 6px 20px rgba(0,0,0,.5), 0 0 16px rgba(255,122,0,.35);
+  }
+  .search-icon{
+    width:19px;height:19px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    color:#8a5a2b;
+    transition:color .25s, transform .25s;
+  }
+  .search-icon svg{
+    width:100%;height:100%;fill:none;
+    stroke:currentColor;stroke-width:2;
+    stroke-linecap:round;stroke-linejoin:round;
+  }
+  .search-box:focus-within .search-icon{
+    color:var(--orange);
+    transform:scale(1.05);
   }
   .search-box input{
     flex:1;background:none;border:none;outline:none;
@@ -83,20 +234,112 @@
   }
   .search-box input::placeholder{color:#8a5a2b;}
 
-  .tiers{padding:0 12px 20px;}
+  .tiers{
+    max-width:1100px;
+    margin:0 auto;
+    width:100%;
+    padding:14px 12px 50px;
+  }
   .tier-card{
     background:var(--card);border:1px solid #3a1e00;
     border-radius:18px;padding:14px;margin-bottom:14px;
-    box-shadow:inset 0 0 20px rgba(255,122,0,.06);
+    box-shadow:
+      0 8px 24px rgba(0,0,0,.55),
+      0 0 0 1px rgba(255,122,0,.04),
+      inset 0 1px 0 rgba(255,255,255,.04),
+      inset 0 0 18px rgba(255,122,0,.05);
+    animation:cardIn .55s ease both;
+    transition:border-color .25s, box-shadow .25s, transform .25s;
   }
+  .tier-card:hover{
+    border-color:var(--orange);
+    box-shadow:
+      0 12px 30px rgba(0,0,0,.65),
+      0 0 18px rgba(255,122,0,.22),
+      inset 0 1px 0 rgba(255,255,255,.06),
+      inset 0 0 22px rgba(255,122,0,.1);
+    transform:translateY(-2px);
+  }
+  @keyframes cardIn{
+    from{opacity:0;transform:translateY(16px) scale(.98);}
+    to{opacity:1;transform:translateY(0) scale(1);}
+  }
+
   .tier-badge{
     display:inline-block;
     background:linear-gradient(135deg,#ff7a00,#c25e00);
     color:#0a0a0a;font-weight:900;font-size:14px;
     padding:6px 14px;border-radius:10px;
     letter-spacing:1px;margin-bottom:12px;
-    box-shadow:0 0 10px rgba(255,122,0,.45);
+    box-shadow:0 3px 10px rgba(0,0,0,.5), 0 0 8px rgba(255,122,0,.4);
+    animation:badgePop .45s cubic-bezier(.34,1.56,.64,1) both;
   }
+  @keyframes badgePop{
+    from{transform:scale(.65);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+  }
+
+  .tier-badge.top-1{background:linear-gradient(135deg,#ffd700,#b8860b); box-shadow:0 3px 10px rgba(0,0,0,.5), 0 0 12px rgba(255,215,0,.6);}
+  .tier-badge.top-2{background:linear-gradient(135deg,#e0e0e0,#8c8c8c); box-shadow:0 3px 10px rgba(0,0,0,.5), 0 0 10px rgba(224,224,224,.4);}
+  .tier-badge.top-3{background:linear-gradient(135deg,#cd7f32,#8b4513); box-shadow:0 3px 10px rgba(0,0,0,.5), 0 0 10px rgba(205,127,50,.5);}
+
+  .tier-badge[data-tier="ht1"]{
+    background:linear-gradient(135deg,#fff3d6,#ff9a1f);
+    color:#1a0d00;
+    box-shadow:0 4px 14px rgba(0,0,0,.55), 0 0 20px rgba(255,180,60,.95), 0 0 36px rgba(255,122,0,.5);
+    text-shadow:0 1px 0 rgba(255,255,255,.5);
+  }
+  .tier-badge[data-tier="lt1"]{
+    background:linear-gradient(135deg,#ffb347,#e06a00);
+    box-shadow:0 3px 12px rgba(0,0,0,.5), 0 0 14px rgba(255,150,40,.65);
+  }
+  .tier-badge[data-tier="ht2"]{
+    background:linear-gradient(135deg,#ffa53c,#d96a00);
+    box-shadow:0 3px 10px rgba(0,0,0,.5), 0 0 12px rgba(255,140,30,.5);
+  }
+  .tier-badge[data-tier="lt2"]{
+    background:linear-gradient(135deg,#e08a2c,#a85300);
+    box-shadow:0 3px 10px rgba(0,0,0,.5), 0 0 9px rgba(220,120,20,.35);
+  }
+  .tier-badge[data-tier="ht3"]{
+    background:linear-gradient(135deg,#d07a22,#8f4600);
+    box-shadow:0 3px 10px rgba(0,0,0,.5), 0 0 7px rgba(200,110,20,.3);
+  }
+  .tier-badge[data-tier="lt3"]{
+    background:linear-gradient(135deg,#b3671b,#733700);
+    box-shadow:0 3px 10px rgba(0,0,0,.5), 0 0 5px rgba(170,95,15,.25);
+  }
+  .tier-badge[data-tier="ht4"]{
+    background:linear-gradient(135deg,#a85f18,#693500);
+    box-shadow:0 3px 10px rgba(0,0,0,.5), 0 0 4px rgba(180,100,20,.25);
+  }
+  .tier-badge[data-tier="lt4"]{
+    background:linear-gradient(135deg,#955315,#5a2c00);
+    box-shadow:0 3px 10px rgba(0,0,0,.5), 0 0 3px rgba(160,90,15,.2);
+  }
+  .tier-badge[data-tier="ht5"]{
+    background:linear-gradient(135deg,#844813,#4e2600);
+    box-shadow:0 3px 10px rgba(0,0,0,.5);
+  }
+  .tier-badge[data-tier="lt5"]{
+    background:linear-gradient(135deg,#733e0f,#421f00);
+    box-shadow:0 3px 10px rgba(0,0,0,.5);
+  }
+
+  .search-source{
+    display:inline-block;
+    font-size:11px;
+    font-weight:800;
+    letter-spacing:.5px;
+    padding:3px 8px;
+    border-radius:6px;
+    background:#0d2e1a;
+    color:#b7f7d2;
+    border:1px solid #2ecc71;
+    margin-left:8px;
+    vertical-align:middle;
+  }
+
   .tier-players{
     display:flex;flex-wrap:wrap;gap:10px;
   }
@@ -104,15 +347,55 @@
     background:var(--chip);border:1px solid #5c2e00;
     color:#ffe2c2;padding:10px 14px;border-radius:12px;
     font-size:14px;font-weight:600;
+    box-shadow:0 3px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+    animation:chipIn .35s ease both;
+    transition:.2s;
   }
-  .empty{color:#8a5a2b;font-size:13px;font-style:italic;}
+  .player:hover{
+    border-color:var(--orange);
+    color:#fff;
+    transform:translateY(-2px) scale(1.05);
+    box-shadow:0 6px 16px rgba(0,0,0,.55), 0 0 12px rgba(255,122,0,.45);
+  }
+  .player mark{
+    background:rgba(255,122,0,.35);
+    color:#fff;
+    border-radius:4px;
+    padding:0 2px;
+  }
+  @keyframes chipIn{
+    from{opacity:0;transform:translateX(-8px);}
+    to{opacity:1;transform:translateX(0);}
+  }
+
+  .empty{
+    color:#8a5a2b;font-size:14px;font-style:normal;
+    letter-spacing:.3px;
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+  }
+
+  .no-results{
+    text-align:center;
+    color:#8a5a2b;
+    font-size:15px;
+    padding:40px 16px;
+    letter-spacing:.5px;
+    animation:fadeIn .3s ease both;
+  }
+  @keyframes fadeIn{
+    from{opacity:0;transform:translateY(8px);}
+    to{opacity:1;transform:translateY(0);}
+  }
 
   .bottom-nav{
     position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
-    display:flex;gap:6px;background:rgba(20,20,20,.95);
+    display:flex;gap:6px;background:rgba(20,20,20,.96);
     border:1px solid #5c2e00;border-radius:999px;padding:8px;
-    backdrop-filter:blur(10px);
-    box-shadow:0 0 30px rgba(0,0,0,.6),0 0 20px rgba(255,122,0,.15);
+    backdrop-filter:blur(8px);
+    box-shadow:
+      0 10px 30px rgba(0,0,0,.7),
+      0 0 18px rgba(255,122,0,.18),
+      inset 0 1px 0 rgba(255,255,255,.05);
     z-index:100;
   }
   .nav-btn{
@@ -121,11 +404,56 @@
     gap:4px;padding:8px 16px;border-radius:999px;
     font-size:11px;font-weight:800;letter-spacing:1px;
     cursor:pointer;min-width:64px;
+    transition:.25s;
+    user-select:none;
   }
-  .nav-btn .icon{font-size:17px;}
+  .nav-btn .icon{
+    width:20px;height:20px;
+    display:flex;align-items:center;justify-content:center;
+    transition:.25s;
+  }
+  .nav-btn .icon svg{
+    width:100%;height:100%;
+    stroke:currentColor;fill:none;
+    stroke-width:2;stroke-linecap:round;stroke-linejoin:round;
+  }
+  .nav-btn:hover{color:var(--orange-light);}
   .nav-btn.active{
     background:linear-gradient(135deg,#ff7a00,#c25e00);
-    color:#0a0a0a;box-shadow:0 0 20px rgba(255,122,0,.75);
+    color:#0a0a0a;
+    box-shadow:0 4px 12px rgba(0,0,0,.5), 0 0 16px rgba(255,122,0,.65);
+    transform:scale(1.05);
+  }
+
+  .tiers.tab-switch{
+    animation:tabFade .32s ease both;
+  }
+  @keyframes tabFade{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:1;transform:translateY(0);}
+  }
+
+  @media (min-width: 900px){
+    .tiers{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:14px;
+      padding-top:18px;
+    }
+    .tier-card{margin-bottom:0;}
+  }
+  @media (max-width: 899px){
+    .tiers{display:block;}
+  }
+
+  @media (max-width: 480px){
+    .tier-card{
+      box-shadow:0 6px 18px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .tier-card:hover{transform:none;}
+    .tier-badge, .bottom-nav{
+      box-shadow:0 3px 10px rgba(0,0,0,.5);
+    }
   }
 </style>
 </head>
@@ -133,31 +461,70 @@
 
 <canvas id="snowCanvas"></canvas>
 
-<header>
-  <h1>WMINE TIERLIST</h1>
-  <div class="ip-pill">
-    <span class="dot"></span> IP: wmine.fun
-  </div>
-</header>
+<div class="top-fixed" id="topFixed">
+  <div class="top-inner">
+    <header>
+      <h1>WMINE TIERLIST</h1>
+      <div class="ip-pill" id="ipPill" title="Нажми, чтобы скопировать IP">
+        <span class="dot"></span> <span id="ipText">IP: wmine.fun</span>
+      </div>
+    </header>
 
-<div class="top-btns">
-  <a class="top-btn" href="https://t.me/wminetier" target="_blank">✈️ Telegram канал</a>
-</div>
+    <div class="top-btns">
+      <a class="top-btn tg" href="https://t.me/wminepe" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24">
+          <path d="M21.5 3.5L2.8 10.8c-1.1.4-1.1 1.1-.2 1.4l4.7 1.5 1.8 5.5c.2.6.4.8 1 .8.5 0 .8-.2 1.1-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.5c.3-1.3-.5-1.9-1.5-1.5zM8.9 13.3l8.9-5.6c.4-.3.8-.1.5.2l-7.6 7-.3 3.2-1.5-4.8z"/>
+        </svg>
+        Telegram канал
+      </a>
 
-<div class="search-wrap">
-  <div class="search-box">
-    <span>🔍</span>
-    <input id="searchInput" type="text" placeholder="Поиск игрока или клана...">
+      <a class="top-btn shop" href="https://shop.wmine.fun" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24">
+          <path d="M6 2h12l2 6H4l2-6z"/>
+          <path d="M4 8v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/>
+          <path d="M9 12a3 3 0 0 0 6 0"/>
+        </svg>
+        Магазин
+      </a>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+          </svg>
+        </span>
+        <input id="searchInput" type="text" placeholder="Поиск игрока или клана...">
+      </div>
+    </div>
   </div>
 </div>
 
 <div class="tiers" id="tiers"></div>
 
 <nav class="bottom-nav" id="bottomNav">
-  <button type="button" class="nav-btn" data-tab="mk"><span class="icon">⚡</span>MK</button>
-  <button type="button" class="nav-btn active" data-tab="all"><span class="icon">🏆</span>ALL</button>
-  <button type="button" class="nav-btn" data-tab="pe"><span class="icon">📱</span>PE</button>
-  <button type="button" class="nav-btn" data-tab="clans"><span class="icon">🛡️</span>CLANS</button>
+  <button type="button" class="nav-btn" data-tab="mk">
+    <span class="icon">
+      <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+    </span>MK
+  </button>
+  <button type="button" class="nav-btn active" data-tab="all">
+    <span class="icon">
+      <svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a2 2 0 0 0 2 2M17 6h3a2 2 0 0 1-2 2"/></svg>
+    </span>ALL
+  </button>
+  <button type="button" class="nav-btn" data-tab="pe">
+    <span class="icon">
+      <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+    </span>PE
+  </button>
+  <button type="button" class="nav-btn" data-tab="clans">
+    <span class="icon">
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </span>CLANS
+  </button>
 </nav>
 
 <script>
@@ -168,7 +535,14 @@ const DATA = {
   all:   {},
   mk:    {},
   pe:    {},
-  clans: { top1:[], top2:[], top3:[], top4:[], top5:[] }
+  clans: { top1:["anblade"], top2:[], top3:[], top4:[], top5:[] }
+};
+
+const TAB_LABELS = {
+  all: "ALL",
+  mk: "MK",
+  pe: "PE",
+  clans: "CLANS"
 };
 
 let currentTab = "all";
@@ -176,70 +550,198 @@ let searchQuery = "";
 
 const tiersEl = document.getElementById("tiers");
 const searchInput = document.getElementById("searchInput");
+const topFixed = document.getElementById("topFixed");
 
-function render(){
-  const list = DATA[currentTab] || {};
-  const sections = currentTab === "clans" ? CLAN_TOPS : TIERS;
+const ESC = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+function escapeHtml(str){ return str.replace(/[&<>"']/g, c=>ESC[c]); }
 
-  tiersEl.innerHTML = "";
-
-  sections.forEach(section=>{
-    let players = list[section] || [];
-    if(searchQuery){
-      players = players.filter(p => p.toLowerCase().includes(searchQuery));
-    }
-
-    const card = document.createElement("div");
-    card.className = "tier-card";
-
-    const badge = document.createElement("div");
-    badge.className = "tier-badge";
-    badge.textContent = currentTab === "clans"
-      ? section.replace("top", "ТОП ")
-      : section.toUpperCase();
-    card.appendChild(badge);
-
-    const playersBox = document.createElement("div");
-    playersBox.className = "tier-players";
-
-    if(players.length === 0){
-      const empty = document.createElement("span");
-      empty.className = "empty";
-      empty.textContent = "— пусто —";
-      playersBox.appendChild(empty);
-    } else {
-      players.forEach(nick=>{
-        const chip = document.createElement("div");
-        chip.className = "player";
-        chip.textContent = nick;
-        playersBox.appendChild(chip);
-      });
-    }
-
-    card.appendChild(playersBox);
-    tiersEl.appendChild(card);
-  });
+function highlightMatch(str, q){
+  const safe = escapeHtml(str);
+  const idx = safe.toLowerCase().indexOf(q.toLowerCase());
+  if(idx === -1) return safe;
+  return safe.slice(0, idx) + "<mark>" + safe.slice(idx, idx + q.length) + "</mark>" + safe.slice(idx + q.length);
 }
 
+function buildBadge(tab, section){
+  const badge = document.createElement("div");
+  badge.className = "tier-badge";
+
+  if(tab === "clans"){
+    const map = {
+      top1: ["🥇 ТОП 1", "top-1"],
+      top2: ["🥈 ТОП 2", "top-2"],
+      top3: ["🥉 ТОП 3", "top-3"],
+      top4: ["ТОП 4", null],
+      top5: ["ТОП 5", null]
+    };
+    const info = map[section];
+    badge.textContent = info[0];
+    if(info[1]) badge.classList.add(info[1]);
+  } else {
+    badge.textContent = section.toUpperCase();
+    badge.dataset.tier = section;
+  }
+
+  return badge;
+}
+
+function buildCard(tab, section, players, showSource, idx){
+  const card = document.createElement("div");
+  card.className = "tier-card";
+  card.style.animationDelay = (idx * 0.05) + "s";
+
+  const badge = buildBadge(tab, section);
+  if(showSource){
+    const src = document.createElement("span");
+    src.className = "search-source";
+    src.textContent = TAB_LABELS[tab];
+    badge.appendChild(src);
+  }
+  card.appendChild(badge);
+
+  const playersBox = document.createElement("div");
+  playersBox.className = "tier-players";
+
+  if(players.length === 0){
+    const empty = document.createElement("span");
+    empty.className = "empty";
+    empty.textContent = "Пока пусто";
+    playersBox.appendChild(empty);
+  } else {
+    players.forEach((nick, i)=>{
+      const chip = document.createElement("div");
+      chip.className = "player";
+      chip.style.animationDelay = (i * 0.03) + "s";
+      chip.innerHTML = searchQuery ? highlightMatch(nick, searchQuery) : escapeHtml(nick);
+      playersBox.appendChild(chip);
+    });
+  }
+
+  card.appendChild(playersBox);
+  return card;
+}
+
+function render(){
+  const frag = document.createDocumentFragment();
+
+  if(searchQuery){
+    let total = 0;
+    let idx = 0;
+
+    Object.keys(DATA).forEach(tab=>{
+      const sections = tab === "clans" ? CLAN_TOPS : TIERS;
+      const list = DATA[tab] || {};
+
+      sections.forEach(section=>{
+        const players = (list[section] || []).filter(
+          p => p.toLowerCase().includes(searchQuery)
+        );
+        if(players.length === 0) return;
+
+        total += players.length;
+        frag.appendChild(buildCard(tab, section, players, true, idx++));
+      });
+    });
+
+    if(total === 0){
+      const noRes = document.createElement("div");
+      noRes.className = "no-results";
+      noRes.textContent = "Ничего не найдено по запросу «" + escapeHtml(searchQuery) + "»";
+      frag.appendChild(noRes);
+    }
+
+    tiersEl.replaceChildren(frag);
+    return;
+  }
+
+  const sections = currentTab === "clans" ? CLAN_TOPS : TIERS;
+  const list = DATA[currentTab] || {};
+
+  sections.forEach((section, idx)=>{
+    const players = list[section] || [];
+    frag.appendChild(buildCard(currentTab, section, players, false, idx));
+  });
+
+  tiersEl.replaceChildren(frag);
+}
+
+/* Только затемнение шапки при скролле — без сдвигов */
+let scrollTicking = false;
+window.addEventListener("scroll", ()=>{
+  if(scrollTicking) return;
+  scrollTicking = true;
+  requestAnimationFrame(()=>{
+    if(window.scrollY > 20) topFixed.classList.add("scrolled");
+    else topFixed.classList.remove("scrolled");
+    scrollTicking = false;
+  });
+}, {passive:true});
+
+let searchTimer = null;
 searchInput.addEventListener("input", e=>{
-  searchQuery = e.target.value.trim().toLowerCase();
-  render();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(()=>{
+    searchQuery = e.target.value.trim().toLowerCase();
+    render();
+  }, 80);
 });
 
 document.getElementById("bottomNav").addEventListener("click", e=>{
   const btn = e.target.closest(".nav-btn");
-  if(!btn) return;
+  if(!btn || btn.dataset.tab === currentTab) return;
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
   btn.classList.add("active");
   currentTab = btn.dataset.tab;
+
+  tiersEl.classList.remove("tab-switch");
+  void tiersEl.offsetWidth;
+  tiersEl.classList.add("tab-switch");
+
   render();
 });
+
+const ipPill = document.getElementById("ipPill");
+const ipText = document.getElementById("ipText");
+const IP_VALUE = "wmine.fun";
+let ipTimer = null;
+
+ipPill.addEventListener("click", ()=>{
+  const done = ()=>{
+    ipPill.classList.add("copied");
+    ipText.textContent = "✅ Скопировано!";
+    clearTimeout(ipTimer);
+    ipTimer = setTimeout(()=>{
+      ipPill.classList.remove("copied");
+      ipText.textContent = "IP: wmine.fun";
+    }, 1600);
+  };
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(IP_VALUE).then(done).catch(()=>fallbackCopy(done));
+  } else {
+    fallbackCopy(done);
+  }
+});
+
+function fallbackCopy(cb){
+  const ta = document.createElement("textarea");
+  ta.value = IP_VALUE;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try{ document.execCommand("copy"); }catch(e){}
+  document.body.removeChild(ta);
+  cb();
+}
 
 /* Снежинки */
 const canvas = document.getElementById("snowCanvas");
 const ctx = canvas.getContext("2d");
+const isMobile = window.innerWidth < 900;
 let W, H, flakes = [];
-const COUNT = Math.min(80, Math.floor(window.innerWidth / 10));
+const COUNT = isMobile ? 45 : 75;
+const FRAME_MS = isMobile ? 45 : 30;
 
 function resize(){
   W = canvas.width = window.innerWidth;
@@ -252,37 +754,49 @@ for(let i=0;i<COUNT;i++){
   flakes.push({
     x: Math.random()*W,
     y: Math.random()*H,
-    r: Math.random()*2.4+1,
-    vy: Math.random()*1.4+0.5,
-    vx: (Math.random()-0.5)*0.8,
+    r: Math.random()*2.2+1,
+    vy: Math.random()*1.3+0.5,
+    vx: (Math.random()-0.5)*0.7,
     drift: Math.random()*Math.PI*2,
     ds: Math.random()*0.02+0.01,
-    a: Math.random()*0.6+0.25
+    a: Math.random()*0.55+0.2,
+    twinkle: Math.random()*Math.PI*2
   });
 }
 
-function drawSnow(){
-  ctx.clearRect(0,0,W,H);
-  flakes.forEach(f=>{
-    f.y += f.vy;
-    f.drift += f.ds;
-    f.x += f.vx + Math.sin(f.drift)*0.4;
-    if(f.y > H+10){ f.y = -10; f.x = Math.random()*W; }
-    if(f.x < -20) f.x = W+10;
-    if(f.x > W+20) f.x = -10;
+let lastTime = 0;
+function drawSnow(ts){
+  if(ts - lastTime >= FRAME_MS){
+    lastTime = ts;
+    ctx.clearRect(0,0,W,H);
 
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
-    ctx.fillStyle = `rgba(255,170,70,${f.a})`;
-    ctx.shadowColor = "rgba(255,122,0,0.9)";
-    ctx.shadowBlur = 8;
-    ctx.fill();
-  });
+    for(const f of flakes){
+      f.y += f.vy;
+      f.drift += f.ds;
+      f.twinkle += 0.05;
+      f.x += f.vx + Math.sin(f.drift)*0.4;
+
+      if(f.y > H+10){ f.y = -10; f.x = Math.random()*W; }
+      if(f.x < -20) f.x = W+10;
+      if(f.x > W+20) f.x = -10;
+
+      const alpha = f.a * (0.7 + 0.3*Math.sin(f.twinkle));
+
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,170,70,${alpha})`;
+      if(!isMobile){
+        ctx.shadowColor = "rgba(255,122,0,0.9)";
+        ctx.shadowBlur = 6;
+      }
+      ctx.fill();
+    }
+  }
   requestAnimationFrame(drawSnow);
 }
 
 render();
-drawSnow();
+requestAnimationFrame(drawSnow);
 </script>
 </body>
 </html>
